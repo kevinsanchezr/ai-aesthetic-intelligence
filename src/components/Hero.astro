@@ -1,7 +1,8 @@
 ---
 import { useT, type Lang } from '../i18n/translations';
 import { HERO_IMAGE, DEMO_URL } from '../config';
-import { IMG_W, IMG_H, POINTS, EDGES, FACE_BOX, CALLOUTS } from './face-data';
+import { IMG_W, IMG_H, FACE_BOX, CALLOUTS } from './face-data';
+import { MESH_POINTS as POINTS, MESH_EDGES as EDGES } from './face-mesh';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -63,14 +64,14 @@ const metrics: [string, number][] = [['m1', 72], ['m2', 64], ['m3', 81]];
             ))}
           </g>
           <g class="dots">
-            {POINTS.map(([x, y], i) => <circle cx={x} cy={y} r="4.2" style={`--i:${i}`} />)}
+            {POINTS.map(([x, y], i) => <circle cx={x} cy={y} r="2.3" style={`--i:${i}`} />)}
           </g>
           <g class="leaders">
             {CALLOUTS.map((c, i) => (
               <g style={`--c:${i}`}>
                 <line x1={c.at[0]} y1={c.at[1]} x2={c.label[0]} y2={c.label[1]} pathLength="1" />
-                <circle class="ring" cx={c.at[0]} cy={c.at[1]} r="14" />
-                <circle class="core" cx={c.at[0]} cy={c.at[1]} r="5" />
+                <circle class="ring" cx={c.at[0]} cy={c.at[1]} r="12" />
+                <circle class="core" cx={c.at[0]} cy={c.at[1]} r="3.6" />
               </g>
             ))}
           </g>

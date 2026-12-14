@@ -425,19 +425,19 @@
 
 .mesh { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .mesh .edges line {
-  stroke: rgba(255, 255, 255, .8); stroke-width: 1; vector-effect: non-scaling-stroke;
+  stroke: rgba(255, 255, 255, .5); stroke-width: .55; vector-effect: non-scaling-stroke;
   stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset .9s var(--ease), opacity .8s var(--ease);
-  transition-delay: calc(var(--i) * 14ms);
+  transition: stroke-dashoffset .8s var(--ease), opacity .8s var(--ease);
+  transition-delay: calc(var(--i) * 4.5ms);
 }
 .mesh .dots circle {
   fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0);
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, .9));
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .7));
   transition: opacity .4s var(--ease), transform .5s var(--ease);
-  transition-delay: calc(var(--i) * 32ms);
+  transition-delay: calc(var(--i) * 11ms);
 }
 .mesh .leaders line {
-  stroke: rgba(255, 255, 255, .9); stroke-width: 1; vector-effect: non-scaling-stroke;
+  stroke: rgba(255, 255, 255, .85); stroke-width: .8; vector-effect: non-scaling-stroke;
   stroke-dasharray: 1; stroke-dashoffset: 1;
   transition: stroke-dashoffset .6s var(--ease), opacity .6s var(--ease);
   transition-delay: calc(var(--c) * 450ms + 150ms);
@@ -506,10 +506,10 @@
 .frame:is([data-phase="detect"], [data-phase="map"], [data-phase="skin"]) .brackets .sweep { opacity: 1; animation: sweep 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
 @keyframes sweep { from { top: -22%; } to { top: 100%; } }
 
-.frame:is([data-phase="map"], [data-phase="skin"], [data-phase="done"]) .mesh .dots circle { opacity: 1; transform: scale(1); }
+.frame:is([data-phase="map"], [data-phase="skin"], [data-phase="done"]) .mesh .dots circle { opacity: .9; transform: scale(1); }
 .frame:is([data-phase="map"], [data-phase="skin"]) .mesh .edges line { stroke-dashoffset: 0; }
-.frame[data-phase="done"] .mesh .edges line { stroke-dashoffset: 0; opacity: .28; transition-delay: 0s; }
-.frame[data-phase="done"] .mesh .dots circle { opacity: .55; transition-delay: 0s; }
+.frame[data-phase="done"] .mesh .edges line { stroke-dashoffset: 0; opacity: .45; transition-delay: 0s; }
+.frame[data-phase="done"] .mesh .dots circle { opacity: .6; transition-delay: 0s; }
 
 .frame:is([data-phase="skin"], [data-phase="done"]) .mesh .leaders line { stroke-dashoffset: 0; }
 .frame:is([data-phase="skin"], [data-phase="done"]) .mesh .leaders .core { opacity: 1; }
