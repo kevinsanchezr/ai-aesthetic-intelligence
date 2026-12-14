@@ -1,10 +1,17 @@
 ---
 import { useT, type Lang } from '../i18n/translations';
 import { HERO_IMAGE, DEMO_URL } from '../config';
+import { IMG_W, IMG_H, POINTS, EDGES, FACE_BOX, CALLOUTS } from './face-data';
+
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
-const heroSrc = HERO_IMAGE ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${HERO_IMAGE}` : null;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const heroSrc = HERO_IMAGE ? `${base}/${HERO_IMAGE}` : null;
+const heroSmall = heroSrc ? heroSrc.replace(/\.webp$/, '-600.webp') : null;
+
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const metrics: [string, number][] = [['m1', 72], ['m2', 64], ['m3', 81]];
 ---
 <header class="hero">
   <div class="hero-grid">
@@ -20,17 +27,82 @@ const heroSrc = HERO_IMAGE ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${H
     </div>
 
     <div class="visual reveal" style="--d:2">
-      <div class="frame" id="frame">
+      <div class="stage">
+      <div
+        class="frame"
+        id="frame"
+        data-phase="idle"
+        data-detect={t('scan_detect')}
+        data-map={t('scan_map')}
+        data-skin={t('scan_skin')}
+        data-done={t('scan_done')}
+      >
         {heroSrc ? (
-          <img src={heroSrc} alt="" width="1600" height="2000" fetchpriority="high" decoding="async" />
+          <img
+            src={heroSrc}
+            srcset={`${heroSmall} 600w, ${heroSrc} ${IMG_W}w`}
+            sizes="(max-width: 1080px) 92vw, 40vw"
+            alt={t('hero_alt')}
+            width={IMG_W}
+            height={IMG_H}
+            fetchpriority="high"
+            decoding="async"
+          />
         ) : (
           <div class="placeholder">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15-4.5-4.5L7 20"/></svg>
             <span>{t('placeholder')}</span>
           </div>
         )}
-        <div class="scan"></div>
-        <div class="scan-line"></div>
+
+        <!-- Face mesh + callout leaders, in image coordinates -->
+        <svg class="mesh" viewBox={`0 0 ${IMG_W} ${IMG_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g class="edges">
+            {EDGES.map(([a, b], i) => (
+              <line x1={POINTS[a][0]} y1={POINTS[a][1]} x2={POINTS[b][0]} y2={POINTS[b][1]} pathLength="1" style={`--i:${i}`} />
+            ))}
+          </g>
+          <g class="dots">
+            {POINTS.map(([x, y], i) => <circle cx={x} cy={y} r="4.2" style={`--i:${i}`} />)}
+          </g>
+          <g class="leaders">
+            {CALLOUTS.map((c, i) => (
+              <g style={`--c:${i}`}>
+                <line x1={c.at[0]} y1={c.at[1]} x2={c.label[0]} y2={c.label[1]} pathLength="1" />
+                <circle class="ring" cx={c.at[0]} cy={c.at[1]} r="14" />
+                <circle class="core" cx={c.at[0]} cy={c.at[1]} r="5" />
+              </g>
+            ))}
+          </g>
+        </svg>
+
+        <div
+          class="brackets"
+          aria-hidden="true"
+          style={`left:${pct(FACE_BOX.x, IMG_W)};top:${pct(FACE_BOX.y, IMG_H)};width:${pct(FACE_BOX.w, IMG_W)};height:${pct(FACE_BOX.h, IMG_H)}`}
+        >
+          <i></i><i></i><i></i><i></i>
+          <div class="sweep"></div>
+        </div>
+
+
+        <div class="scan-status glass" aria-live="polite">
+          <i class="pulse"></i>
+          <span class="status-text">{t('scan_detect')}</span>
+          <b class="status-pct">0%</b>
+        </div>
+      </div>
+
+        {CALLOUTS.map((c, i) => (
+          <div
+            class:list={['callout', `callout-${c.align}`]}
+            style={`--c:${i};left:${pct(c.label[0], IMG_W)};top:${pct(c.label[1], IMG_H)}`}
+            aria-hidden="true"
+          >
+            <span>{t(c.key)}</span>
+            <b>{typeof c.value === 'number' ? c.value : t(c.value)}</b>
+          </div>
+        ))}
       </div>
 
       <div class="card-match glass">
@@ -38,12 +110,101 @@ const heroSrc = HERO_IMAGE ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${H
         <div><b>{t('match_b')}</b><span>{t('match_s')}</span></div>
       </div>
 
-      <div class="card-analysis glass" aria-hidden="true">
-        <header><h4>{t('an_title')}</h4><span>{t('an_time')}</span></header>
-        {[['m1', 72], ['m2', 64], ['m3', 81]].map(([k, v], i) => (
-          <div class="metric"><span>{t(k as string)}</span><b>{v}</b><div class="bar"><i style={`width:${v}%;animation-delay:${i * 0.15}s`}></i></div></div>
+      <div class="card-analysis glass">
+        <header><h4>{t('an_title')}</h4><span class="an-time" data-done={t('an_time')}>0%</span></header>
+        {metrics.map(([k, v]) => (
+          <div class="metric">
+            <span>{t(k)}</span>
+            <b data-target={v}>0</b>
+            <div class="bar"><i style={`--v:${v / 100}`}></i></div>
+          </div>
         ))}
       </div>
     </div>
   </div>
 </header>
+
+<script>
+  // Scanner timeline: detect → map → skin → done → out → (loop)
+  const frame = document.getElementById('frame');
+  const visual = frame?.closest('.visual');
+  if (frame && visual) {
+    const statusText = frame.querySelector('.status-text') as HTMLElement;
+    const statusPct = frame.querySelector('.status-pct') as HTMLElement;
+    const anTime = visual.querySelector('.an-time') as HTMLElement;
+    const values = [...visual.querySelectorAll<HTMLElement>('.metric b[data-target]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const T = { map: 1100, skin: 2900, done: 5400, out: 10200, loop: 11000 };
+    let timers: number[] = [];
+    let raf = 0;
+    let running = false;
+
+    const setPhase = (p: string) => {
+      visual.setAttribute('data-phase', p);
+      frame.setAttribute('data-phase', p);
+      const label = frame.dataset[p as 'detect' | 'map' | 'skin' | 'done'];
+      if (label) statusText.textContent = label;
+    };
+
+    const countUp = (from: number, to: number, dur: number) => {
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        const p = Math.round(from + (to - from) * e);
+        statusPct.textContent = `${p}%`;
+        if (anTime) anTime.textContent = `${p}%`;
+        values.forEach((el) => (el.textContent = String(Math.round(Number(el.dataset.target) * Math.max(0, (p - 55) / 45)))));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(step);
+    };
+
+    const finish = () => {
+      cancelAnimationFrame(raf);
+      setPhase('done');
+      statusPct.textContent = '✓';
+      if (anTime) anTime.textContent = anTime.dataset.done || '';
+      values.forEach((el) => (el.textContent = el.dataset.target || ''));
+    };
+
+    const cycle = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      setPhase('reset');
+      statusPct.textContent = '0%';
+      values.forEach((el) => (el.textContent = '0'));
+      // let the reset state paint before starting
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        setPhase('detect');
+        countUp(0, 100, T.done);
+        timers.push(
+          window.setTimeout(() => setPhase('map'), T.map),
+          window.setTimeout(() => setPhase('skin'), T.skin),
+          window.setTimeout(finish, T.done),
+          window.setTimeout(() => setPhase('out'), T.out),
+          window.setTimeout(() => running && cycle(), T.loop),
+        );
+      }));
+    };
+
+    // ?scan=detect|map|skin|done freezes the scanner on one phase (for review)
+    const freeze = new URLSearchParams(location.search).get('scan');
+    if (freeze) {
+      frame.classList.add('frozen');
+      visual.classList.add('frozen');
+      if (freeze === 'done') finish(); else setPhase(freeze);
+      if (freeze === 'skin') values.forEach((el) => (el.textContent = el.dataset.target || ''));
+    } else if (reduce) {
+      finish();
+    } else {
+      // Only animate while the hero is on screen
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !running) { running = true; cycle(); }
+        else if (!e.isIntersecting && running) { running = false; timers.forEach(clearTimeout); cancelAnimationFrame(raf); finish(); }
+      }, { threshold: 0.25 }).observe(frame);
+    }
+  }
+</script>

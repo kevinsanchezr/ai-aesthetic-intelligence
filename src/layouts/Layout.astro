@@ -52,14 +52,6 @@ const ogLocale = { ru: 'ru_RU', en: 'en_US', es: 'es_ES' }[lang];
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-    // Scan line travels the height of the scan area
-    const frame = document.getElementById('frame');
-    if (frame) {
-      const setScan = () => frame.style.setProperty('--scan-h', `${frame.clientHeight * 0.69}px`);
-      setScan();
-      new ResizeObserver(setScan).observe(frame);
-    }
   </script>
 </body>
 </html>
