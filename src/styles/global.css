@@ -551,11 +551,6 @@
   .hero { padding: 28px 0 56px; }
   h1 { font-size: clamp(34px, 9.6vw, 48px); }
   .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
-  /* cards leave the photo so the face stays visible */
-  .visual { display: flex; flex-direction: column; gap: 12px; }
-  .card-match, .card-analysis { position: relative; inset: auto; width: 100%; max-width: none; }
-  .card-match { order: 2; }
-  .card-analysis { order: 3; }
   .frame { border-radius: 32px; }
   .section-head p { font-size: 17px; }
   .tile { min-height: 0; }
@@ -570,3 +565,32 @@
 }
 .frozen, .frozen * { transition: none !important; }
 .frozen .brackets .sweep { animation: none !important; top: 45%; }
+
+/* ═════════ Mobile: cards float over the photo, compact, away from the face ═════════ */
+@media (max-width: 760px) {
+  .visual { display: block; }
+
+  /* analysis card: over the shoulders, metrics in one row */
+  .card-analysis {
+    position: absolute; inset: auto 3% 3% 3%; width: auto; max-width: none;
+    padding: 12px 14px 10px; border-radius: 18px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px;
+  }
+  .card-analysis header { grid-column: 1 / -1; margin-bottom: 6px; }
+  .card-analysis h4 { font-size: 12.5px; }
+  .card-analysis header span { font-size: 10.5px; }
+  .card-analysis .metric { border-top: 0; padding: 2px 0 0; font-size: 11px; gap: 5px 6px; align-content: end; }
+  .card-analysis .metric span { line-height: 1.2; min-width: 0; }
+  .card-analysis .metric b { font-size: 11.5px; }
+
+  /* result card: top-left, replaces the status pill once the scan is done */
+  .card-match {
+    position: absolute; inset: 2.5% auto auto 4%; width: auto; max-width: 82%;
+    padding: 6px 12px 6px 6px; gap: 8px; border-radius: 999px; z-index: 4;
+  }
+  .card-match .dot { width: 22px; height: 22px; border-radius: 50%; }
+  .card-match .dot svg { width: 12px; height: 12px; }
+  .card-match b { font-size: 12px; white-space: nowrap; }
+  .card-match span { display: none; }
+  .frame[data-phase="done"] .scan-status { opacity: 0; }
+}
