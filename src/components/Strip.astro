@@ -1,0 +1,9 @@
+---
+import { useT, type Lang } from '../i18n/translations';
+const t = useT(Astro.props.lang as Lang);
+---
+<div class="strip">
+  <div class="wrap">
+    {[1, 2, 3, 4].map((n) => (<div><b>{t(`st${n}b`)}</b><span>{t(`st${n}s`)}</span></div>))}
+  </div>
+</div>

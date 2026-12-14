@@ -1,0 +1,53 @@
+---
+import { useT, type Lang } from '../i18n/translations';
+const lang = Astro.props.lang as Lang;
+const t = useT(lang);
+const s = (v: string) => `<span class="s">"${v}"</span>`;
+const code = [
+  '<span class="k">POST</span> /v1/analyses',
+  '{',
+  `  ${s('image')}: ${s('…')},`,
+  `  ${s('clinic')}: ${s('yana-shi')},`,
+  `  ${s('locale')}: ${s(lang)}`,
+  '}',
+].join('\n');
+---
+<section id="platform" class="bento-section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker reveal">{t('plat_k')}</p>
+        <h2 class="reveal" set:html={t('plat_h')} />
+      </div>
+    </div>
+    <div class="bento">
+      <article class="tile t-report reveal">
+        <h3>{t('t1h')}</h3>
+        <p>{t('t1p')}</p>
+        <div class="report-mock" aria-hidden="true">
+          <div class="row"><div class="avatar"></div><div class="lines"><div class="l"></div><div class="l"></div></div></div>
+          <div class="chips"><span>{t('m1')}</span><span>{t('m2')}</span><span>{t('c3')}</span><span>{t('c4')}</span></div>
+          <div class="rec"><b>{t('rec_b')}</b><span>{t('rec_s')}</span></div>
+        </div>
+      </article>
+
+      <article class="tile t-api reveal">
+        <h3>{t('t2h')}</h3>
+        <p>{t('t2p')}</p>
+        <pre class="code" set:html={code} />
+      </article>
+
+      <article class="tile t-consult reveal">
+        <h3>{t('t3h')}</h3>
+        <p>{t('t3p')}</p>
+        <div class="flow"><span>{t('f1')}</span><i></i><span>{t('f2')}</span><i></i><span>{t('f3')}</span></div>
+      </article>
+
+      <article class="tile t-convert reveal">
+        <h3>{t('t4h')}</h3>
+        <p>{t('t4p')}</p>
+        <div class="integrations"><span>iOS</span><span>Android</span><span>Web</span><span>CRM</span><span>{t('widget')}</span></div>
+      </article>
+    </div>
+  </div>
+</section>

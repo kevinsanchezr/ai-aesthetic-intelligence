@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import LogoDefs from '../components/LogoDefs.astro';
+import { I18N, LANGS, langHref, type Lang } from '../i18n/translations';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const dict = I18N[lang] as Record<string, string>;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const site = Astro.site ? Astro.site.origin : '';
+const canonical = site + langHref(lang);
+const ogLocale = { ru: 'ru_RU', en: 'en_US', es: 'es_ES' }[lang];
+---
+<!DOCTYPE html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{dict._title}</title>
+  <meta name="description" content={dict.lede} />
+  <meta name="theme-color" content="#faf7f5" />
+  <link rel="canonical" href={canonical} />
+  {LANGS.map((l) => <link rel="alternate" hreflang={l} href={site + langHref(l)} />)}
+  <link rel="alternate" hreflang="x-default" href={site + langHref('ru')} />
+
+  <!-- Favicons -->
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  <link rel="icon" href={`${base}/favicon-32.png`} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+  <link rel="manifest" href={`${base}/manifest.webmanifest`} />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={dict._title} />
+  <meta property="og:description" content={dict.lede} />
+  <meta property="og:locale" content={ogLocale} />
+  <meta property="og:image" content={`${site}${base}/icon-512.png`} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap&subset=cyrillic,latin" rel="stylesheet" />
+</head>
+<body>
+  <LogoDefs />
+  <slot />
+
+  <script>
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // Scan line travels the height of the scan area
+    const frame = document.getElementById('frame');
+    if (frame) {
+      const setScan = () => frame.style.setProperty('--scan-h', `${frame.clientHeight * 0.69}px`);
+      setScan();
+      new ResizeObserver(setScan).observe(frame);
+    }
+  </script>
+</body>
+</html>

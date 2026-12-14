@@ -1,0 +1,9 @@
+---
+import Logo from './Logo.astro';
+import { langHref, type Lang } from '../i18n/translations';
+interface Props { lang: Lang }
+---
+<a class="brand" href={langHref(Astro.props.lang)} aria-label="AI Aesthetic Intelligence">
+  <Logo />
+  <div>AI Aesthetic<small>Intelligence</small></div>
+</a>

@@ -1,0 +1,22 @@
+---
+import Logo from './Logo.astro';
+import { useT, type Lang } from '../i18n/translations';
+import { DEMO_URL, PILOT_CLINIC } from '../config';
+const t = useT(Astro.props.lang as Lang);
+---
+<section id="demo" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta reveal">
+      <div>
+        <p class="pilot">{t('pilot')} · <b>{PILOT_CLINIC}</b></p>
+        <h2>{t('cta_h')}</h2>
+        <p>{t('cta_p')}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={DEMO_URL}>{t('cta_demo')} <span class="arrow">→</span></a>
+          <a class="btn btn-ghost" href="#platform">{t('cta_explore')}</a>
+        </div>
+      </div>
+      <Logo />
+    </div>
+  </div>
+</section>

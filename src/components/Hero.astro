@@ -1,0 +1,49 @@
+---
+import { useT, type Lang } from '../i18n/translations';
+import { HERO_IMAGE, DEMO_URL } from '../config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const heroSrc = HERO_IMAGE ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${HERO_IMAGE}` : null;
+---
+<header class="hero">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow reveal" style="--d:0"><span>{t('eyebrow_tag')}</span> {t('eyebrow')}</div>
+      <h1 class="reveal" style="--d:1" set:html={t('h1')} />
+      <p class="lede reveal" style="--d:2">{t('lede')}</p>
+      <div class="hero-actions reveal" style="--d:3">
+        <a class="btn btn-primary" href={DEMO_URL}>{t('cta_demo')} <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="#how">{t('cta_how')}</a>
+      </div>
+      <p class="hero-note reveal" style="--d:4">{t('hero_note')}</p>
+    </div>
+
+    <div class="visual reveal" style="--d:2">
+      <div class="frame" id="frame">
+        {heroSrc ? (
+          <img src={heroSrc} alt="" width="1600" height="2000" fetchpriority="high" decoding="async" />
+        ) : (
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+            <span>{t('placeholder')}</span>
+          </div>
+        )}
+        <div class="scan"></div>
+        <div class="scan-line"></div>
+      </div>
+
+      <div class="card-match glass">
+        <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><b>{t('match_b')}</b><span>{t('match_s')}</span></div>
+      </div>
+
+      <div class="card-analysis glass" aria-hidden="true">
+        <header><h4>{t('an_title')}</h4><span>{t('an_time')}</span></header>
+        {[['m1', 72], ['m2', 64], ['m3', 81]].map(([k, v], i) => (
+          <div class="metric"><span>{t(k as string)}</span><b>{v}</b><div class="bar"><i style={`width:${v}%;animation-delay:${i * 0.15}s`}></i></div></div>
+        ))}
+      </div>
+    </div>
+  </div>
+</header>

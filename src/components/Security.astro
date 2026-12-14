@@ -1,0 +1,16 @@
+---
+import { useT, type Lang } from '../i18n/translations';
+const t = useT(Astro.props.lang as Lang);
+---
+<section id="security">
+  <div class="wrap arch">
+    <div>
+      <p class="kicker reveal">{t('sec_k')}</p>
+      <h2 class="reveal" set:html={t('sec_h')} />
+      <p class="note reveal">{t('sec_note')}</p>
+    </div>
+    <ul class="arch-list">
+      {[1, 2, 3, 4].map((n) => (<li class="reveal"><b>{t(`a${n}b`)}</b><p>{t(`a${n}p`)}</p></li>))}
+    </ul>
+  </div>
+</section>

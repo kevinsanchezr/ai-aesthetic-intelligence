@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Strip from './Strip.astro';
+import HowItWorks from './HowItWorks.astro';
+import Platform from './Platform.astro';
+import Security from './Security.astro';
+import Cta from './Cta.astro';
+import Footer from './Footer.astro';
+import type { Lang } from '../i18n/translations';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Layout lang={lang}>
+  <Nav lang={lang} />
+  <Hero lang={lang} />
+  <Strip lang={lang} />
+  <HowItWorks lang={lang} />
+  <Platform lang={lang} />
+  <Security lang={lang} />
+  <Cta lang={lang} />
+  <Footer lang={lang} />
+</Layout>

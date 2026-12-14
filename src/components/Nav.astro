@@ -1,0 +1,31 @@
+---
+import Brand from './Brand.astro';
+import { LANGS, langHref, useT, type Lang } from '../i18n/translations';
+import { DEMO_URL } from '../config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<div class="announce">
+  <span><b>{t('announce_b')}</b><span class="announce-sub"> · {t('announce_sub')}</span></span>
+  <a href="#demo">{t('announce_a')}</a>
+</div>
+
+<nav class="nav" aria-label="Main">
+  <Brand lang={lang} />
+  <ul class="nav-links">
+    <li><a href="#how">{t('nav_how')}</a></li>
+    <li><a href="#platform">{t('nav_platform')}</a></li>
+    <li><a href="#security">{t('nav_security')}</a></li>
+    <li><a href="#demo">{t('nav_pilot')}</a></li>
+  </ul>
+  <div class="nav-cta">
+    <div class="lang" role="group" aria-label="Language">
+      {LANGS.map((l) => (
+        <a href={langHref(l)} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}>{l.toUpperCase()}</a>
+      ))}
+    </div>
+    <a class="btn btn-ghost btn-sm" href="#">{t('login')}</a>
+    <a class="btn btn-primary btn-sm" href={DEMO_URL}>{t('book_short')}</a>
+  </div>
+</nav>

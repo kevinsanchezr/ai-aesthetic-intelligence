@@ -1,0 +1,13 @@
+---
+import { LOGO_GRAD, LOGO_PATH } from './logo-data';
+---
+<!-- Shared logo geometry: every <Logo/> references this path through <use>. -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="logoGrad" x1={LOGO_GRAD.x1} y1={LOGO_GRAD.y1} x2={LOGO_GRAD.x2} y2={LOGO_GRAD.y2} gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5735f" />
+      <stop offset="1" stop-color="#e2b59e" />
+    </linearGradient>
+    <path id="logo-path" fill-rule="evenodd" d={LOGO_PATH} />
+  </defs>
+</svg>

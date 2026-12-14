@@ -1,0 +1,23 @@
+---
+import Brand from './Brand.astro';
+import { useT, type Lang } from '../i18n/translations';
+const lang = Astro.props.lang as Lang;
+const t = useT(lang);
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <Brand lang={lang} />
+      <div class="foot-cols">
+        <div><h5>{t('fo_product')}</h5><a href="#how">{t('nav_how')}</a><a href="#platform">{t('nav_platform')}</a><a href="#">API</a></div>
+        <div><h5>{t('fo_company')}</h5><a href="#demo">{t('fo_pilot')}</a><a href="#">{t('fo_contact')}</a></div>
+        <div><h5>{t('fo_legal')}</h5><a href="#">{t('fo_privacy')}</a><a href="#">{t('fo_terms')}</a></div>
+      </div>
+    </div>
+    <div class="legal">
+      <p>{t('legal')}</p>
+      <span>© {year} AI Aesthetic Intelligence</span>
+    </div>
+  </div>
+</footer>
